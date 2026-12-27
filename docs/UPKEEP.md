@@ -10,6 +10,7 @@ this plan is automatic: things that break or go stale **tell you**, so nothing d
 | **Weekly check** ([.gitea/workflows/weekly-check.yml](../.gitea/workflows/weekly-check.yml)): known security problems in PHP packages (`composer audit`), secrets anywhere in git history (gitleaks), the live site answers (page + API, which uses the database), HTTPS certificate has 14+ days left | Mondays 06:17 UTC | An issue in Gitea **and** a red run (failed-run email) |
 | **Quarterly upkeep reminder**: the checklist below, packages with newer versions, the dates to watch | First Monday of Jan, Apr, Jul, Oct | Issue "🧰 Upkeep due: YEAR Qn" and a red run |
 | **Uptime monitor** (Uptime Kuma, optional, see below): the site is up, certificate not expiring | Every 5 minutes | Kuma's own notification |
+| **Heartbeat** (Uptime Kuma Push monitor, optional): the weekly check itself still runs | Every Monday | Kuma alerts when no heartbeat for 8 days |
 | **Deploy**: every pushed tag is built, tested, deployed and verified live ("Verified live: vX.Y.Z") | Each release | Failed-run email |
 | **Nightly backup** on the host (`scripts/backup-db.sh`, 03:05 ET) writes its own log (`shared/logs/backup.log`) | Daily | Check the log in the quarterly upkeep |
 | **NAS pull** (TrueNAS rsync task) | Daily | TrueNAS alert email when the task fails (make sure TrueNAS email alerts are set up) |
@@ -46,6 +47,22 @@ Faster than weekly: you hear within minutes that the site is down. Add one monit
 This API answers from the database, so it proves PHP **and** MySQL work. Each check creates a tiny
 anonymous session that expires in an hour; the nightly cleanup removes them. Not every minute: there
 is no need, and fewer checks keep the host's logs quiet.
+
+### Heartbeat: knowing the weekly check still runs
+
+The weekly check only speaks up when something is wrong, so if it ever stopped running (runner gone, Actions
+switched off), you would hear nothing, which looks the same as "all good". A heartbeat closes that gap:
+
+1. In Uptime Kuma add a monitor: **Monitor type** Push, **Friendly name** "RookeryList weekly check",
+   **Heartbeat interval** 691200 seconds (8 days), **Retries** 0. Copy the **Push URL** it shows.
+2. In Gitea: the repository → **Settings → Actions → Secrets** → add **`KUMA_PUSH_URL`** = that Push URL.
+3. Run the weekly check once (Actions → weekly-check.yml → Run workflow). Kuma's monitor turns green.
+
+From then on every weekly run, good or bad, sends the heartbeat; Kuma tells you if a Monday is missed.
+
+**When it runs:** the schedule is in the workflow file (`cron: '17 6 * * 1'`, Mondays 06:17 UTC). Gitea reads it
+from `main` and re-reads it whenever `main` changes. If the runner is offline at that moment, the job waits and runs
+when it is back. A scheduled run shows the trigger **schedule** in the Actions list.
 
 ## Every 3 months (the reminder issue)
 

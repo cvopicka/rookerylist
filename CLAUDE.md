@@ -69,6 +69,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   of Jan/Apr/Jul/Oct). Findings = issue (scripts/ci-issue.sh) AND red run (failed-run email is the proven path).
   Dates to watch live in BOTH upkeep-reminder.sh and docs/UPKEEP.md: keep in step. Optional Uptime Kuma monitor
   (keyword `authenticated` on /api/session, 5 min) for fast down alerts; the weekly check is the backstop.
+  Optional KUMA_PUSH_URL secret = Kuma Push monitor (8 days): heartbeat on EVERY weekly run, so a check that stops
+  running is noticed (dead man's switch).
 - The app version stays signed-in only (no public version endpoint): deploys verify the version, the weekly check
   verifies the site works.
 

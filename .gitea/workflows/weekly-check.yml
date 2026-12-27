@@ -8,7 +8,9 @@
 #     - the quarterly upkeep reminder (checklist, outdated packages, end-of-support dates)
 # Anything found opens (or comments on) an issue AND turns the run red: Gitea emails both
 # (failed-run email is the proven path; issue email depends on watching the repo).
-# Secrets: LIVE_URL (the app's public address, e.g. https://lists.example.org), never committed.
+# Secrets (never committed): LIVE_URL (the app's public address, e.g. https://lists.example.org);
+#   KUMA_PUSH_URL (optional): an Uptime Kuma Push monitor address, called on EVERY run, so Kuma alerts
+#   when the weekly check stops running at all (silence would otherwise look like "all good").
 # Uses the automatic job token, scoped to reading code and writing issues.
 name: Weekly check
 
@@ -88,3 +90,12 @@ jobs:
           fi
           [ "$red" = 0 ] && echo "All good: nothing to do this week."
           exit "$red"
+
+      - name: Heartbeat (Uptime Kuma)
+        if: always()   # ran = alive, whatever was found; problems are reported above
+        env:
+          KUMA_PUSH_URL: ${{ secrets.KUMA_PUSH_URL }}
+        run: |
+          if [ -z "$KUMA_PUSH_URL" ]; then echo "No KUMA_PUSH_URL secret: heartbeat skipped."; exit 0; fi
+          curl -fsS --max-time 20 -o /dev/null "$KUMA_PUSH_URL" && echo "Heartbeat sent." \
+            || echo "::warning::Could not reach Uptime Kuma (heartbeat not sent)."
