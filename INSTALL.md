@@ -30,7 +30,7 @@ or similar) and are willing to type two commands. Expect about 30 minutes.
 
 ## 3. Create the database
 
-In your control panel, under **MySQL Databases** (or similar):
+In your control panel, under **MySQL Databases** or **MariaDB Databases** (or similar):
 
 1. Create a new, empty **database**, e.g. `yourname_rookery`.
 2. Create a database **user** with a long random password.
@@ -154,7 +154,7 @@ both folders to a computer. Also keep a copy of `rookerylist/config/config.local
 choose **Import** and select a `rookery-….sql.gz` file. (Or in the terminal:
 `zcat backup.sql.gz | mysql -u USER -p DATABASE`.)
 
-Each person can also keep their own copy: **Settings → Download your lists**.
+Each person can also keep their own copy: **Settings → Your lists in a file → Download your lists**.
 
 ---
 

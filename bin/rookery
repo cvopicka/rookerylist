@@ -146,14 +146,14 @@ if ($cmd === 'setup') {
     out('');
 
     out('2. Database');
-    out('   Create an empty MySQL database and a user for it in your hosting control panel first.');
+    out('   Create an empty database (MySQL or MariaDB) and a user for it in your hosting control panel first.');
     while (true) {
         $server = ask('   Database server', 'localhost');
         $name = ask('   Database name');
         $user = ask('   Database user');
         $pass = ask('   Database password (not shown as you type)', '', true);
         if (!preg_match('/^[A-Za-z0-9_$-]{1,64}$/', $name)) {
-            out('   That database name has characters a MySQL name can\'t have. Copy it exactly from your control panel.');
+            out('   That database name has characters a database name can\'t have. Copy it exactly from your control panel.');
             continue;
         }
         $dsn = Setup::dsn($server, $name);
