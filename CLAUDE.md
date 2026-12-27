@@ -28,6 +28,8 @@ vanilla-JS PWA front end, passkey-first auth. License BSD-3-Clause. See README.m
   `$app->requireAdmin()`, which also requires admin mode to be unlocked in the session.
 - Rate-limit anything an attacker could hammer (`$app->limiter->hit(bucket, key, max, window)`).
 - Security-relevant actions write to `audit_log` via `$app->audit->log()`.
+- Requests tidy up in passing 1 time in `housekeeping_one_in` (default 100; App::maybeHousekeep). Integration tests set it
+  to 0: random cleanup mid-test made testClearCompletedAndAutoClear flaky (both CIs, 2026-12-27). Keep tests deterministic.
 - Controls (v0.6.10, after a tester could hardly see the default checkbox): an on/off setting uses `switchRow()` from
   dom.js (switch on the right, whole row tappable); picking several things uses `input.pick` (big checkbox). Never a
   bare browser checkbox. Show the maintainer a clickable mock-up before visible UI changes (they are visual).

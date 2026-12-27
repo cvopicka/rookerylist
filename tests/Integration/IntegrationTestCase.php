@@ -34,6 +34,7 @@ abstract class IntegrationTestCase extends TestCase
             'db' => ['dsn' => $dsn, 'user' => getenv('ROOKERY_TEST_DB_USER') ?: 'root', 'password' => getenv('ROOKERY_TEST_DB_PASSWORD') ?: ''],
             'debug' => true,
             'upload_dir' => self::uploadDir(),
+            'housekeeping_one_in' => 0,   // no random cleanup in the middle of a test (it once removed what a test checked)
         ]);
         self::$db = new Db(self::$config->get('db'));
         if (!self::$migrated) {

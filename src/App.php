@@ -239,9 +239,14 @@ final class App
         return $r;
     }
 
+    /**
+     * Now and then (1 request in `housekeeping_one_in`, default 100) tidy up in passing, so a host without cron jobs still
+     * stays tidy. 0 turns it off: the tests do, because random cleanup in the middle of a test makes it flaky.
+     */
     private function maybeHousekeep(): void
     {
-        if (random_int(1, 100) !== 1) {
+        $oneIn = $this->config->int('housekeeping_one_in', 100);
+        if ($oneIn <= 0 || random_int(1, $oneIn) !== 1) {
             return;
         }
         try {

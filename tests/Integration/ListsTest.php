@@ -355,7 +355,14 @@ final class ListsTest extends IntegrationTestCase
         self::$db->run('UPDATE items SET completed_at = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 40 DAY) WHERE id IN (?, ?)', [$old1['id'], $old2['id']]);
         $c->call('PATCH', "/api/lists/$id", ['autoClearDays' => 30]);
 
-        $this->assertSame(1, (new Lists(self::$db))->autoClear());
+        // If this ever fails again, say what the database held instead of making anyone guess.
+        $state = json_encode([
+            'now' => self::$db->value('SELECT UTC_TIMESTAMP()'),
+            'list' => self::$db->one('SELECT auto_clear_days, deleted_at FROM lists WHERE id = ?', [$id]),
+            'items' => self::$db->all('SELECT i.title, i.completed_at, li.list_id, li.deleted_at FROM items i
+                JOIN list_items li ON li.item_id = i.id WHERE li.list_id IN (?, ?) ORDER BY i.id', [$id, $keep]),
+        ]) ?: '';
+        $this->assertSame(1, (new Lists(self::$db))->autoClear(), $state);
         $this->assertSame(['recent', 'open'], array_column($this->items($c, $id), 'title'));
         $this->assertSame(['old but kept'], array_column($this->items($c, $keep), 'title'));
     }
