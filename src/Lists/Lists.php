@@ -376,16 +376,20 @@ final class Lists
      */
     public function everything(int $userId): array
     {
+        // Grouped in a subquery, then joined: MariaDB's ONLY_FULL_GROUP_BY does not accept i.* with GROUP BY i.id
+        // (MySQL does, by primary-key dependency), and this form means the same on both.
         $rows = $this->db->all(
-            "SELECT i.*, MAX(li.added_at) AS added_at, MIN(li.position) AS list_position,
-                    JSON_ARRAYAGG(JSON_OBJECT('id', l.id, 'name', l.name, 'pos', m.position)) AS on_lists
+            "SELECT i.*, a.added_at, a.list_position, a.on_lists
              FROM items i
-             JOIN list_items li ON li.item_id = i.id AND li.deleted_at IS NULL
-             JOIN lists l ON l.id = li.list_id AND l.deleted_at IS NULL AND l.kind = 'normal'
-             JOIN list_members m ON m.list_id = l.id AND m.user_id = ? AND m.show_in_all = 1 AND m.hidden_at IS NULL
+             JOIN (SELECT li.item_id, MAX(li.added_at) AS added_at, MIN(li.position) AS list_position,
+                          JSON_ARRAYAGG(JSON_OBJECT('id', l.id, 'name', l.name, 'pos', m.position)) AS on_lists
+                   FROM list_items li
+                   JOIN lists l ON l.id = li.list_id AND l.deleted_at IS NULL AND l.kind = 'normal'
+                   JOIN list_members m ON m.list_id = l.id AND m.user_id = ? AND m.show_in_all = 1 AND m.hidden_at IS NULL
+                   WHERE li.deleted_at IS NULL
+                   GROUP BY li.item_id) a ON a.item_id = i.id
              WHERE i.parent_id IS NULL AND i.completed_at IS NULL
-             GROUP BY i.id
-             ORDER BY MAX(li.added_at) DESC, i.id DESC",
+             ORDER BY a.added_at DESC, i.id DESC",
             [$userId]
         );
         if ($rows === []) {

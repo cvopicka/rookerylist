@@ -207,9 +207,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   `release` CI job: zip + sha256 attached to a Gitea release; GitHub later if it goes public). bin/rookery setup/upgrade/
   backup/publish (src/Cli/Setup, WebFolder, Backup). Setup loads the config it just wrote explicitly (the dev container sets
   ROOKERY_CONFIG). Backup: pure PHP, text as _utf8mb4 0x.., binary as 0x.., numbers plain (JSON columns refuse raw hex).
-  MariaDB unsupported (utf8mb4_0900_ai_ci collation; never tested): setup says so. Fine for the maintainer's MySQL 8 host;
-  on the go-public checklist (decided 2026-11-27): collation shim at setup (migrations untouched), CI matrix MySQL 8.4 +
-  MariaDB 11.4, same-title matching tests. Dedupe/linking/search depend on the collation, so parity must be PROVEN.
+  **MariaDB (decided + BUILT 2026-12-27, v1.1.0): MariaDB 11.4.5+ only** (Setup::MARIADB_MIN): it knows utf8mb4_0900_ai_ci
+  natively (compat name for uca1400_nopad_ai_ci), so NO shim, migrations untouched. 10.x and 11.4.0-11.4.4 lack it: refused.
+  10.11 NOT supported (maintainer: run a MariaDB 11.4 container instead; revisit only if asked). Parity PROVEN by
+  tests/Integration/CollationParityTest.php (54 pairs, LIKE, A-Z sort, app combine; expected = MySQL's); CI matrix runs
+  every test on MySQL 8.4 + MariaDB 11.4 (images pinned by digest). SQLite/PostgreSQL: REJECTED (maintainer, 2026-12-27):
+  second code path through dates, collation-based matching, upserts, migrations and backup; wait until someone asks.
+  MariaDB's ONLY_FULL_GROUP_BY lacks primary-key dependency: never SELECT t.* with GROUP BY t.id (group in a subquery).
 - Roadmap order (agreed 2026-11-26): ~~IMAP~~ share sheet (done v0.5.6) → ~~sounds~~ (dropped) →
   ~~deployment package~~ (done v0.6.0) (release .zip with vendor/ + checksums, INSTALL.md shared hosting + Docker Compose, upgrade
   note, NO web installer). **Go public is ALWAYS LAST (maintainer, 2026-11-27)**: after every other task, including

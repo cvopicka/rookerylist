@@ -91,13 +91,29 @@ final class Setup
                 default => 'Couldn\'t connect to the database: ' . $m,
             };
         }
-        if (stripos($version, 'mariadb') !== false) {
-            return "This database is MariaDB ($version). RookeryList needs MySQL 8.0 or newer; MariaDB isn't supported yet.";
+        return self::versionProblem($version);
+    }
+
+    /** Oldest MariaDB that knows MySQL 8's utf8mb4_0900_ai_ci collation (matching proven identical, 2026-12-27). */
+    public const MARIADB_MIN = '11.4.5';
+
+    /**
+     * A plain reason this database server is too old or unsupported, or null when it is fine.
+     * $version is SELECT VERSION(): "8.4.3", "11.4.14-MariaDB-ubu2404", "5.5.5-10.11.19-MariaDB"…
+     */
+    public static function versionProblem(string $version): ?string
+    {
+        $isMaria = stripos($version, 'mariadb') !== false;
+        $plain = (string) preg_replace('/^5\.5\.5-/', '', $version);   // old MariaDB prefix
+        $number = (string) preg_replace('/[^0-9.].*$/', '', $plain) ?: '0';
+        if ($isMaria) {
+            return version_compare($number, self::MARIADB_MIN, '<')
+                ? "This database is MariaDB $number. RookeryList needs MariaDB " . self::MARIADB_MIN . ' or newer (or MySQL 8.0 or newer). '
+                  . 'Ask your host for a newer version.'
+                : null;
         }
-        if (version_compare(preg_replace('/[^0-9.].*$/', '', $version) ?: '0', '8.0.0', '<')) {
-            return "This database is MySQL $version. RookeryList needs MySQL 8.0 or newer.";
-        }
-        return null;
+        return version_compare($number, '8.0.0', '<') ? "This database is MySQL $number. RookeryList needs MySQL 8.0 or newer (or MariaDB "
+            . self::MARIADB_MIN . ' or newer).' : null;
     }
 
     /**

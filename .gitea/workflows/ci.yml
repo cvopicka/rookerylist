@@ -1,6 +1,6 @@
 # RookeryList pipeline (Gitea Actions; same syntax as GitHub Actions).
 #
-#   every push / PR : secret scan -> lint -> static analysis -> tests (real MySQL 8.4)
+#   every push / PR : secret scan -> lint -> static analysis -> tests (real MySQL 8.4 AND MariaDB 11.4)
 #   tag v*          : all of the above, then build a release and deploy it over SSH,
 #                     then publish the download (zip + sha256) as a release on this repository
 #
@@ -38,15 +38,28 @@ jobs:
         run: gitleaks git --redact --verbose --no-banner .
 
   test:
+    name: test (${{ matrix.db.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every test runs on both supported databases; CollationParityTest proves "same title" means the same.
+        # Images pinned by digest (quarterly upkeep bumps them; docs/UPKEEP.md).
+        db:
+          - name: MySQL 8.4
+            image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+            health: mysqladmin ping -h 127.0.0.1 -pci-only-root
+          - name: MariaDB 11.4
+            image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+            health: mariadb-admin ping -h 127.0.0.1 -pci-only-root
     runs-on: ubuntu-latest
     services:
       mysql:
-        image: mysql:8.4
+        image: ${{ matrix.db.image }}
         env:
           MYSQL_ROOT_PASSWORD: ci-only-root
           MYSQL_DATABASE: rookery_test
         options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -pci-only-root"
+          --health-cmd "${{ matrix.db.health }}"
           --health-interval 5s --health-retries 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0

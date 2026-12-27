@@ -76,8 +76,10 @@ About an hour, on the development machine.
    ```
    Licenses must stay MIT/BSD/Apache-compatible. A **major** version (shown with `~`) may need code
    changes: do it on a branch, or leave it for a quiet day.
-2. **CI pins**: actions (`actions/checkout`, `shivammathur/setup-php`) and gitleaks, in
-   `.gitea/workflows/ci.yml` and `weekly-check.yml`, plus the pre-commit hook's gitleaks image.
+2. **CI pins**: actions (`actions/checkout`, `shivammathur/setup-php`), gitleaks, and the test database images
+   (`mysql:8.4@sha256:…`, `mariadb:11.4@sha256:…` in the test matrix), in `.gitea/workflows/` and `.github/workflows/`,
+   plus the pre-commit hook's gitleaks image. New digest: `docker pull mysql:8.4`, then
+   `docker image inspect mysql:8.4 --format '{{index .RepoDigests 0}}'` (pick a build at least two weeks old).
    Follow CLAUDE.md "Updating pinned CI dependencies" (releases at least two weeks old).
 3. **Runner**: is there a newer act_runner? If so, update the pinned digest (docs/gitea-runner/README.md).
 4. **Checks**: phpunit and PHPStan green (commands in CLAUDE.md).

@@ -13,7 +13,7 @@ or similar) and are willing to type two commands. Expect about 30 minutes.
 | | |
 |---|---|
 | **A web host with PHP 8.4** | Most hosts let you pick the PHP version in the control panel. |
-| **MySQL 8.0 or newer** | **MariaDB is not supported yet.** The control panel usually shows which one you have. |
+| **MySQL 8.0 or newer, or MariaDB 11.4.5 or newer** | The control panel usually shows which one you have, and its version. Older MariaDB (10.x) won't work. |
 | **Your own web address with HTTPS** | For example `lists.yourfamily.net`. Sign-in uses *passkeys*, which only work on a secure (https) address of its own, not a folder of another site. Most hosts add a subdomain and free HTTPS ("Let's Encrypt") in a few clicks. |
 | **A terminal** | SSH, or the "Terminal" page many control panels have. Setup is one command. Hosts with no terminal at all aren't supported. |
 | **Scheduled jobs ("cron jobs")** | For the nightly backup and tidy-up. Almost every host has them. |
@@ -182,7 +182,7 @@ Android home screen can take a day or more to appear: it updates by itself, no r
 |---|---|
 | "RookeryList is not configured yet" | Setup hasn't finished. Run `php bin/rookery setup` again. |
 | Setup says the database refused the user | Check the user was **added to the database** (step 3) and the password has no typo. |
-| Setup says MariaDB | RookeryList needs MySQL 8. Ask your host if they offer MySQL 8. |
+| Setup says the database is too old | RookeryList needs MySQL 8.0+ or MariaDB 11.4.5+. Ask your host whether they offer a newer version (many offer both MySQL and MariaDB). |
 | A blank page or "500 error" | Check the PHP version for the subdomain is 8.4 (control panel). |
 | Passkeys won't save | The address must be **https** and exactly the one you gave setup. |
 | Lost your passkey and every other way in | In the terminal: `php bin/rookery recovery-link you@example.com` prints a 24-hour link to add a new passkey. |

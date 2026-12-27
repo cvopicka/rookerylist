@@ -176,7 +176,9 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 ## Requirements
 
 - PHP **8.3+** (8.4 recommended) with `pdo_mysql`, `sodium`, `openssl`, `json`, `mbstring`
-- MySQL **8.0+** (developed on 8.4). MariaDB is untested: the schema uses `utf8mb4_0900_ai_ci`.
+- MySQL **8.0+** (developed on 8.4) or MariaDB **11.4.5+**. CI runs every test on both; same-title matching, search and
+  sorting are proven identical (`tests/Integration/CollationParityTest.php`). Older MariaDB (10.x, 11.4.0–11.4.4) lacks the
+  `utf8mb4_0900_ai_ci` collation and is refused by setup.
 - HTTPS (passkeys require a secure context; `localhost` is allowed for development)
 - Apache with `mod_rewrite` (and ideally `mod_headers`), or an equivalent nginx config
 
@@ -240,7 +242,7 @@ download the release .zip (with its .sha256), create a database and an https sub
 sets up the database, copies the public files into the website folder when the host can't point at `public/`,
 and prints the first admin link and the two nightly jobs (`backup`, `cleanup`). Upgrades: extract the new zip
 over the old folder and run `php bin/rookery upgrade` (backs up first). There is deliberately no web installer.
-Requirements: PHP 8.4, **MySQL 8 (not MariaDB)**, an https address of its own, a terminal and cron jobs.
+Requirements: PHP 8.4, **MySQL 8.0+ or MariaDB 11.4.5+**, an https address of its own, a terminal and cron jobs.
 
 **Which versions have a download:** v0.6.0 and later. Earlier versions predate `setup` and INSTALL.md, so
 they are deliberately not packaged (an old version installed by mistake would be a liability). Their source
@@ -468,6 +470,8 @@ tests/                 PHPUnit unit + integration tests
 - **v0.6.13**: Share to RookeryList (Android): pick RookeryList in any app's share sheet, the text becomes an item and the link goes in its notes, the list you used last is already chosen. No files ✅
 - **v1.0.0**: the first real-world success: live since Nov 23, 2026, used every day by a family on shared lists ✅
 - **v1.0.1**: upkeep plan ([docs/UPKEEP.md](docs/UPKEEP.md)) and the weekly check (security, live site, quarterly reminder). This public history starts here ✅
+- **v1.0.2**: GitHub Actions (tests and the download on GitHub too) ✅
+- **v1.1.0**: **MariaDB 11.4.5+ supported** alongside MySQL 8: every test runs on both, and same-title matching, search and A-to-Z sorting are proven identical. Setup refuses older databases with a plain message ✅
 
 ### Later / to be discussed
 
@@ -487,12 +491,10 @@ tests/                 PHPUnit unit + integration tests
 
 Always the final step, after every other task, including new ones found later (decided 2026-11-27).
 
-**Go public**: first scan the entire git history (gitleaks + private denylist), not just new commits; search
+**Go public**: the git history was replaced by a fresh start (v1.0.1; files reviewed for personal details); search
 trademarks (USPTO) for the name and for penguin logos in software. (Reverse image search of the logo:
-done 2026-11-26 by the maintainer, no conflict found.) Add **MariaDB support**: many budget hosts only offer
-MariaDB. Needs a setup-time shim mapping MySQL 8's `utf8mb4_0900_ai_ci` to MariaDB's equivalent (migration
-files stay untouched), CI running the full suite on MySQL 8.4 AND MariaDB 11.4, and extra tests for "same
-title" matching (accents, case, emoji, spacing), because the two text-comparison rules differ subtly
+done 2026-11-26 by the maintainer, no conflict found.) **MariaDB support: done** (v1.1.0: MariaDB 11.4.5+ knows
+MySQL 8's collation natively, so no shim; CI runs every test on MySQL 8.4 and MariaDB 11.4).
 
 ## License
 

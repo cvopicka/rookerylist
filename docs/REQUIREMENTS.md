@@ -355,7 +355,7 @@ lists that can be shared, work well on a phone, and stay under the owner's contr
 - **OPS-6 Installable by others (v0.6.0).** Audience: one "family tech helper" with a hosting control panel
   installs it; everyone else only opens invite links. Every tag publishes `rookerylist-vX.Y.Z.zip` (libraries
   included) and its `.sha256`. `php bin/rookery setup` asks plain questions, checks PHP/extensions and the
-  database (MySQL 8; MariaDB refused with a plain message), writes the settings (mode 600), sets up the
+  database (MySQL 8.0+ or MariaDB 11.4.5+; anything older refused with a plain message), writes the settings (mode 600), sets up the
   database, copies the public files into a fixed website folder when needed (one-line stub; refuses if the
   app sits inside the website folder), and prints the first admin link and nightly jobs. `upgrade` backs up
   first. `backup` is pure PHP (consistent snapshot, hex values, restore-tested), 7 kept. A root `.htaccess`
@@ -392,8 +392,8 @@ opens the link; it matters mainly on iPhone, where a home-screen app doesn't sha
 
 **Last of all: go public** (decided 2026-11-27: after every other task, including new ones found later).
 Before it: scan the entire git history for secrets, and a trademark search (name and penguin logos in software).
-Reverse image search of the logo: done 2026-11-26, no conflict found. MariaDB support first (collation shim at
-setup, CI on MySQL 8.4 and MariaDB 11.4, extra same-title matching tests).
+Reverse image search of the logo: done 2026-11-26, no conflict found. MariaDB support: done (v1.1.0, MariaDB 11.4.5+,
+no shim needed, CI on MySQL 8.4 and MariaDB 11.4, same-title parity tests). The history: replaced by a fresh start (v1.0.1).
 
 ---
 

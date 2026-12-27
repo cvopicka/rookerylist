@@ -73,4 +73,16 @@ final class SetupTest extends TestCase
         }
         exec('rm -rf ' . escapeshellarg($root));
     }
+
+    public function testDatabaseVersions(): void
+    {
+        foreach (['8.0.36', '8.4.3', '9.1.0', '11.4.5-MariaDB', '11.4.14-MariaDB-ubu2404', '11.8.2-MariaDB-log', '12.0.1-MariaDB'] as $ok) {
+            $this->assertNull(Setup::versionProblem($ok), $ok);
+        }
+        foreach (['5.7.44', '5.7.44-log', '10.11.19-MariaDB', '5.5.5-10.11.19-MariaDB', '10.3.32-MariaDB', '11.4.4-MariaDB'] as $bad) {
+            $this->assertNotNull(Setup::versionProblem($bad), $bad);
+        }
+        $this->assertStringContainsString('MariaDB 11.4.5 or newer', (string) Setup::versionProblem('10.11.11-MariaDB'));
+        $this->assertStringContainsString('MariaDB 10.11.11.', (string) Setup::versionProblem('10.11.11-MariaDB-0+deb12u1'));
+    }
 }
