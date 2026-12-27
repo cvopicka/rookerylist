@@ -472,6 +472,7 @@ tests/                 PHPUnit unit + integration tests
 - **v1.0.1**: upkeep plan ([docs/UPKEEP.md](docs/UPKEEP.md)) and the weekly check (security, live site, quarterly reminder). This public history starts here ✅
 - **v1.0.2**: GitHub Actions (tests and the download on GitHub too) ✅
 - **v1.1.0**: **MariaDB 11.4.5+ supported** alongside MySQL 8: every test runs on both, and same-title matching, search and A-to-Z sorting are proven identical. Setup refuses older databases with a plain message ✅
+- **v1.1.1**: SECURITY.md (report problems privately with GitHub's button), setup and INSTALL mention MariaDB, a flaky test fixed ✅
 
 ### Later / to be discussed
 
