@@ -491,8 +491,8 @@ tests/                 PHPUnit unit + integration tests
 
 Always the final step, after every other task, including new ones found later (decided 2026-11-27).
 
-**Go public**: the git history was replaced by a fresh start (v1.0.1; files reviewed for personal details); search
-trademarks (USPTO) for the name and for penguin logos in software. (Reverse image search of the logo:
+**Go public**: the git history was replaced by a fresh start (v1.0.1; files reviewed for personal details); trademarks:
+USPTO search done 2026-12-27 by the maintainer: no "RookeryList" or "Rookery List"; the one "Rookery" mark in class 42 is for artwork and art-collection inventory (different goods), so nothing relevant (a reasonable check, not legal advice). (Reverse image search of the logo:
 done 2026-11-26 by the maintainer, no conflict found.) **MariaDB support: done** (v1.1.0: MariaDB 11.4.5+ knows
 MySQL 8's collation natively, so no shim; CI runs every test on MySQL 8.4 and MariaDB 11.4).
 

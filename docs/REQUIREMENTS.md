@@ -391,7 +391,7 @@ an account on the other family's server instead). A top bar name and color set p
 opens the link; it matters mainly on iPhone, where a home-screen app doesn't share Safari's sign-in).
 
 **Last of all: go public** (decided 2026-11-27: after every other task, including new ones found later).
-Before it: scan the entire git history for secrets, and a trademark search (name and penguin logos in software).
+Before it: USPTO search done 2026-12-27 by the maintainer: no "RookeryList" or "Rookery List"; the one "Rookery" mark in class 42 is for artwork and art-collection inventory (different goods), so nothing relevant (a reasonable check, not legal advice).
 Reverse image search of the logo: done 2026-11-26, no conflict found. MariaDB support: done (v1.1.0, MariaDB 11.4.5+,
 no shim needed, CI on MySQL 8.4 and MariaDB 11.4, same-title parity tests). The history: replaced by a fresh start (v1.0.1).
 

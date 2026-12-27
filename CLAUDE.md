@@ -167,7 +167,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   BUILT v0.5.5 with the round-4 "v8" crest (slim plumes arched over the eyes, close to the head like the real bird):
   public/assets/img/icon.svg (tab, installed app, header, empty state) and art-rising.svg (sign-in, invite, join
   screens). Reverse image search done 2026-11-26 by the maintainer: no conflict (not legal advice, a reasonable check).
-  Before going public: USPTO trademark search (name, penguin logos in software).
+  USPTO search done 2026-12-27 by the maintainer: no "RookeryList" or "Rookery List"; the one "Rookery" mark in class 42 is for artwork and art-collection inventory (different goods), so nothing relevant (a reasonable check, not legal advice).
+  If RookeryList ever becomes a business: ask a trademark lawyer.
 - Same-name lists (decided 2026-11-24, v0.3.7): joining a shared list when you own an UNSHARED list of the same
   name/kind offers "move my items in" (`Lists::mergeInto`: owner stays the sharer, duplicates combined with the
   importer rule, empty list to trash) or "keep both". Clashing shared lists display as "Name · Owner's"
