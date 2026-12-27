@@ -1,0 +1,13 @@
+# gitleaks configuration: default rules plus project allowlist.
+title = "RookeryList gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Example/placeholder values that are not secrets"
+paths = [
+  '''config/config\.example\.php''',
+  '''^vendor/''',
+  '''/vendor/''',
+]

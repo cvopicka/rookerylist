@@ -1,0 +1,35 @@
+# Editor / OS
+*.code-workspace
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Local-only notes and config (NEVER commit: hostnames, credentials, keys)
+CLAUDE.local.md
+/config/config.local.php
+.env
+*.pem
+*.key
+id_*
+
+# Dependencies and build output
+/vendor/
+/node_modules/
+/build/
+/VERSION
+
+# Runtime data
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/storage/backups/
+
+# Tool caches
+.phpunit.cache/
+.phpunit.result.cache
+.php-cs-fixer.cache
+
+# Microsoft To Do exports contain personal data: never commit
+ms-todo-export-*/

@@ -1,0 +1,45 @@
+# Hardened act_runner configuration for RookeryList (act_runner 0.6.x).
+# Lives in the runner's data volume as /data/config.yaml; the app sets CONFIG_FILE=/data/config.yaml.
+# Every value is explicit so a future runner version cannot silently change behavior.
+# Contains NO secrets (the runner's own credential is in /data/.runner).
+
+log:
+  level: info
+
+runner:
+  file: .runner                 # registration/identity (secret: never share this file)
+  capacity: 1                   # one job at a time: predictable load on the NAS
+  timeout: 30m                  # kill a stuck job after 30 minutes (default 3h)
+  shutdown_timeout: 3m          # on restart, give a running job time to finish
+  insecure: false               # verify TLS when talking to Gitea over https
+  fetch_timeout: 5s
+  fetch_interval: 2s
+  fetch_interval_max: 5s
+  envs: {}                      # no extra environment variables injected into jobs
+  github_mirror: ''
+  labels:
+    # Jobs asking for "ubuntu-latest" run in Gitea's official Ubuntu 24.04 image.
+    - "ubuntu-latest:docker://docker.gitea.com/runner-images:ubuntu-24.04"
+
+cache:
+  enabled: false                # our workflow uses no actions/cache: no cache server listening
+
+container:
+  network: ""                   # a fresh, isolated network per job (job + its MySQL service only)
+  privileged: false             # jobs never get privileged containers
+  options:                      # no extra docker run options
+  workdir_parent:
+  valid_volumes: []             # jobs may not mount anything from the NAS
+  docker_host: "-"              # IMPORTANT: do NOT hand the Docker socket to job/service containers
+  force_pull: true              # always fetch the current image (security patches for mysql:8.4 etc.)
+  force_rebuild: false
+  require_docker: true          # fail fast if Docker is unreachable
+  docker_timeout: 30s
+  bind_workdir: false           # workspace in a Docker volume, not on the NAS filesystem
+
+host:
+  workdir_parent:
+
+metrics:
+  enabled: false                # no metrics endpoint
+  addr: "127.0.0.1:9101"

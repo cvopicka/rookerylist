@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e2401c"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0e3a5c"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <ellipse cx="256" cy="312" rx="146" ry="160" fill="#11161c"/>
+  <ellipse cx="256" cy="340" rx="100" ry="118" fill="#f4f7fa"/>
+  <circle cx="256" cy="212" r="100" fill="#11161c"/>
+  <!-- crest: flame tongues meeting at the forehead -->
+  <path d="M256 150 C220 140 196 112 204 70 C214 96 230 104 240 100 C228 76 236 48 262 30 C254 62 270 80 282 86 C286 66 300 54 318 50 C304 76 312 98 300 124 C292 142 274 150 256 150 Z" fill="url(#fl)"/>
+  <circle cx="222" cy="206" r="10" fill="#f4f7fa"/><circle cx="222" cy="207" r="6" fill="#8a1c12"/>
+  <circle cx="290" cy="206" r="10" fill="#f4f7fa"/><circle cx="290" cy="207" r="6" fill="#8a1c12"/>
+  <path d="M226 236 C238 222 274 222 286 236 C282 262 268 276 256 282 C244 276 230 262 226 236 Z" fill="#e2562a"/>
+  <path d="M228 236 C240 230 272 230 284 236" fill="none" stroke="#f2a7a0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M206 344 l34 34 l70 -78" fill="none" stroke="#1b9a6c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="120" cy="430" r="7" fill="#ffb13b"/><circle cx="396" cy="412" r="6" fill="#ff8a1f"/><circle cx="420" cy="456" r="4" fill="#ffd84a"/><circle cx="92" cy="380" r="4" fill="#ffd84a"/>
+</svg>

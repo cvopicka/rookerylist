@@ -1,0 +1,38 @@
+# RookeryList Apache rules (document root = public/)
+Options -Indexes
+
+# The folder above is closed off by its own .htaccess (safety net); these public files stay reachable.
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS (skipped for local development on localhost)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Block dotfiles, except .well-known (Let's Encrypt)
+    RewriteRule (^|/)\.(?!well-known/) - [F]
+
+    # Everything that is not a real file goes to the front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    # PHP responses set their own security headers; these cover static files.
+    <FilesMatch "\.(js|css|svg|png|webmanifest)$">
+        Header set X-Content-Type-Options "nosniff"
+        Header set Referrer-Policy "no-referrer"
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+AddType application/manifest+json .webmanifest

@@ -1,0 +1,21 @@
+# TrueNAS SCALE: Apps -> Discover Apps -> (three dots) -> Install via YAML. App name: gitea-runner
+# Fill in GITEA_INSTANCE_URL (NAS LAN or VPN address + Gitea web port, NOT localhost) and the
+# registration token from the repo: Settings -> Actions -> Runners -> Create new runner.
+# The token is only used for the first registration and can be blanked afterwards.
+services:
+  gitea-runner:
+    # act_runner 0.6.1 pinned by (amd64) digest: a tag can be re-pointed, a digest cannot.
+    image: gitea/act_runner:0.6.1@sha256:46bd4abb4d961fcb559f6d9875b2ac41cafafe34f0e66b379d5e148665c7e5c2
+    restart: unless-stopped
+    environment:
+      GITEA_INSTANCE_URL: "http://NAS-ADDRESS:GITEA-HTTP-PORT"
+      GITEA_RUNNER_REGISTRATION_TOKEN: "PASTE-TOKEN-FOR-FIRST-START"
+      GITEA_RUNNER_NAME: "rookery-runner"
+      CONFIG_FILE: /data/config.yaml        # see docs/gitea-runner/config.yaml
+    volumes:
+      # The runner itself needs Docker to start job containers (root-equivalent on the NAS).
+      # Jobs do NOT get this socket: config.yaml sets container.docker_host: "-".
+      - /var/run/docker.sock:/var/run/docker.sock
+      - gitea-runner-data:/data
+volumes:
+  gitea-runner-data:

@@ -1,0 +1,11 @@
+# RookeryList safety net. This folder holds private files (settings with the database password, code,
+# photos, backups) and must never be served by the website. Normally the web server only sees public/.
+# If the whole folder ever ends up inside a website folder by mistake, Apache refuses everything here
+# (public/.htaccess allows its own files again). Nginx ignores this file: see INSTALL.md.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

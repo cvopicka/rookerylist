@@ -1,0 +1,162 @@
+# RookeryList pipeline (Gitea Actions; same syntax as GitHub Actions).
+#
+#   every push / PR : secret scan -> lint -> static analysis -> tests (real MySQL 8.4)
+#   tag v*          : all of the above, then build a release and deploy it over SSH,
+#                     then publish the download (zip + sha256) as a release on this repository
+#
+# Deploy secrets (repo Settings -> Actions -> Secrets), never committed:
+#   DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER, DEPLOY_PATH, DEPLOY_SSH_KEY,
+#   DEPLOY_KNOWN_HOSTS (output of: ssh-keyscan -p PORT HOST), DEPLOY_PHP (e.g. php or /opt/.../php84),
+#   DEPLOY_WEBROOT (optional: web folder to copy public files into, for hosts without docroot symlinks)
+# Supply-chain hardening: third-party actions are pinned to full commit SHAs (a tag can be
+# moved, a SHA cannot) and downloaded tools are checksum-verified. To update a pin, see
+# CLAUDE.md "Updating pinned CI dependencies".
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0   # scan the whole history, not just the last commit
+      - name: Install gitleaks (checksum-verified)
+        env:
+          GITLEAKS_VERSION: 8.21.2
+          GITLEAKS_SHA256: 5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba
+        run: |
+          curl -sSfLo /tmp/gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /usr/local/bin gitleaks
+      - name: Scan for secrets
+        run: gitleaks git --redact --verbose --no-banner .
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-root
+          MYSQL_DATABASE: rookery_test
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pci-only-root"
+          --health-interval 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, sodium, openssl
+          tools: composer:v2
+          coverage: none
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Dependency vulnerability audit
+        run: composer audit --no-interaction
+      - name: PHP syntax check
+        run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null && php -l bin/rookery
+      - name: Static analysis (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+      - name: Tests (unit + integration)
+        env:
+          ROOKERY_TEST_DSN: mysql:host=mysql;dbname=rookery_test;charset=utf8mb4
+          ROOKERY_TEST_DB_USER: root
+          ROOKERY_TEST_DB_PASSWORD: ci-only-root
+        run: vendor/bin/phpunit
+
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [secret-scan, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - name: Build release (production dependencies only)
+        env:
+          RELEASE: ${{ github.ref_name }}
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --classmap-authoritative --ignore-platform-req=ext-pdo_mysql
+          bash scripts/build-release.sh "$RELEASE"
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts   # pinned host key: no blind trust
+      - name: Upload and activate
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PHP: ${{ secrets.DEPLOY_PHP }}
+          DEPLOY_WEBROOT: ${{ secrets.DEPLOY_WEBROOT }}
+          RELEASE: ${{ github.ref_name }}
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p ${PORT:-22} -o StrictHostKeyChecking=yes"
+          # Upload into the private app folder (not the shared /tmp of a hosting server).
+          $SSH "$USER@$HOST" "mkdir -p '$DEPLOY_PATH/incoming' && chmod 700 '$DEPLOY_PATH/incoming'"
+          scp -i ~/.ssh/deploy_key -P "${PORT:-22}" -o StrictHostKeyChecking=yes build/release.tgz "$USER@$HOST:$DEPLOY_PATH/incoming/rookerylist-$RELEASE.tgz"
+          $SSH "$USER@$HOST" "bash -s" -- "$DEPLOY_PATH" "$RELEASE" "${DEPLOY_PHP:-php}" "${DEPLOY_WEBROOT:-}" < scripts/deploy-remote.sh
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
+
+  # The download for people who install RookeryList themselves (INSTALL.md). Runs only after the
+  # deploy verified the same tag live, so a published download has always been running somewhere.
+  # Uses the automatic Actions token; if this Gitea's token may not create releases, add a repo
+  # secret RELEASE_TOKEN (a token with repository write access) and it is used instead.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - name: Build the download
+        env:
+          RELEASE: ${{ github.ref_name }}
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --classmap-authoritative --ignore-platform-req=ext-pdo_mysql
+          bash scripts/build-release.sh "$RELEASE"
+      - name: Publish it as a release
+        env:
+          RELEASE: ${{ github.ref_name }}
+          TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          AUTH="Authorization: token $TOKEN"
+          code=$(curl -s -o rel.json -w '%{http_code}' -H "$AUTH" "$API/releases/tags/$RELEASE")
+          if [ "$code" = 404 ]; then
+            php -r 'echo json_encode(["tag_name" => getenv("RELEASE"), "name" => "RookeryList " . getenv("RELEASE"),
+              "body" => "Download rookerylist-" . getenv("RELEASE") . ".zip and follow INSTALL.md inside it. The .sha256 file lets you check the download.",
+              "draft" => false, "prerelease" => false]);' > new.json
+            curl -sSf -o rel.json -H "$AUTH" -H 'Content-Type: application/json' --data @new.json "$API/releases"
+          elif [ "$code" != 200 ]; then
+            echo "Looking up the release failed (HTTP $code)"; exit 1
+          fi
+          ID=$(php -r 'echo (int) json_decode(file_get_contents("rel.json"))->id;')
+          for f in "build/rookerylist-$RELEASE.zip" "build/rookerylist-$RELEASE.zip.sha256"; do
+            curl -sSf -o /dev/null -H "$AUTH" -F "attachment=@$f" "$API/releases/$ID/assets?name=$(basename "$f")"
+            echo "Published $(basename "$f")"
+          done

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e2401c"/><stop offset=".45" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0e3a5c"/>
+  <!-- crest flames sweeping up and back -->
+  <path d="M250 214 C196 200 148 160 132 96 C160 128 184 136 200 132 C178 100 176 64 196 32 C208 90 236 118 266 134 C262 104 274 76 300 58 C292 100 304 128 330 146 C342 126 362 116 384 116 C362 140 360 170 340 196 C318 222 282 226 250 214 Z" fill="url(#fl)"/>
+  <!-- head -->
+  <path d="M256 196 C356 196 408 270 408 360 C408 430 356 480 256 480 C156 480 104 430 104 360 C104 270 156 196 256 196 Z" fill="#11161c"/>
+  <path d="M256 360 C330 360 372 400 380 470 C340 486 300 492 256 492 C212 492 172 486 132 470 C140 400 182 360 256 360 Z" fill="#f4f7fa"/>
+  <circle cx="204" cy="290" r="14" fill="#8a1c12"/><circle cx="308" cy="290" r="14" fill="#8a1c12"/>
+  <circle cx="208" cy="286" r="4" fill="#f4f7fa"/><circle cx="312" cy="286" r="4" fill="#f4f7fa"/>
+  <path d="M218 322 C236 300 276 300 294 322 C292 362 272 384 256 392 C240 384 220 362 218 322 Z" fill="#e2562a"/>
+  <path d="M220 322 C236 312 276 312 292 322" fill="none" stroke="#f2a7a0" stroke-width="8" stroke-linecap="round"/>
+</svg>

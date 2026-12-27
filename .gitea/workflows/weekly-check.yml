@@ -1,0 +1,90 @@
+# Weekly check, so nothing goes stale or breaks unnoticed while nobody is pushing (docs/UPKEEP.md).
+#   Every Monday:
+#     - composer audit: known vulnerabilities in the locked PHP dependencies
+#     - gitleaks: secrets anywhere in the git history
+#     - the live site: the page and the API answer (the API touches the database), and the
+#       HTTPS certificate has at least 14 days left (catches a renewal that silently failed)
+#   First Monday of January, April, July and October:
+#     - the quarterly upkeep reminder (checklist, outdated packages, end-of-support dates)
+# Anything found opens (or comments on) an issue AND turns the run red: Gitea emails both
+# (failed-run email is the proven path; issue email depends on watching the repo).
+# Secrets: LIVE_URL (the app's public address, e.g. https://lists.example.org), never committed.
+# Uses the automatic job token, scoped to reading code and writing issues.
+name: Weekly check
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # Mondays 06:17 UTC (odd minute: avoids the top-of-hour rush)
+  workflow_dispatch:        # "Run workflow" button for a manual check
+    inputs:
+      upkeep:
+        description: 'Also show the quarterly upkeep reminder now (to try it out)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - name: Install gitleaks (checksum-verified)
+        env:
+          GITLEAKS_VERSION: 8.21.2
+          GITLEAKS_SHA256: 5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba
+        run: |
+          curl -sSfLo /tmp/gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /usr/local/bin gitleaks
+
+      - name: Security (packages and secrets)
+        run: |
+          set +e
+          composer audit --locked --no-interaction > /tmp/audit.txt 2>&1; a=$?
+          gitleaks git --redact --no-banner . > /tmp/leaks.txt 2>&1; g=$?
+          cat /tmp/audit.txt /tmp/leaks.txt
+          if [ "$a" != 0 ]; then printf '## composer audit found a problem\n```\n%s\n```\n' "$(cat /tmp/audit.txt)" >> /tmp/problems.md; fi
+          if [ "$g" != 0 ]; then printf '## gitleaks found a possible secret (values redacted)\n```\n%s\n```\n' "$(cat /tmp/leaks.txt)" >> /tmp/problems.md; fi
+          true
+
+      - name: Live site
+        env:
+          LIVE_URL: ${{ secrets.LIVE_URL }}
+        run: bash scripts/check-live.sh "$LIVE_URL" >> /tmp/problems.md || true
+
+      - name: Quarterly upkeep reminder
+        env:
+          FORCE: ${{ inputs.upkeep }}
+        run: |
+          m=$(date -u +%m); d=$(date -u +%d)
+          if [ "$FORCE" = true ] || { case "$m" in 01|04|07|10) [ "$d" -le 7 ];; *) false;; esac; }; then
+            bash scripts/upkeep-reminder.sh > /tmp/upkeep.md
+            cat /tmp/upkeep.md
+          fi
+
+      - name: Report
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          red=0
+          if [ -s /tmp/problems.md ]; then
+            cat /tmp/problems.md
+            bash scripts/ci-issue.sh "⚠️ Weekly check found problems" /tmp/problems.md; red=1
+          fi
+          if [ -s /tmp/upkeep.md ]; then
+            bash scripts/ci-issue.sh "🧰 Upkeep due: $(date -u +%Y) Q$(( ($(date -u +%-m) + 2) / 3 ))" /tmp/upkeep.md; red=1
+          fi
+          [ "$red" = 0 ] && echo "All good: nothing to do this week."
+          exit "$red"

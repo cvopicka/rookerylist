@@ -1,0 +1,38 @@
+{
+    "name": "rookerylist/rookerylist",
+    "description": "Self-hosted, shareable to-do lists. Penguin powered.",
+    "type": "project",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": ">=8.3",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-ctype": "*",
+        "ext-openssl": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-sodium": "*",
+        "chillerlan/php-qrcode": "^6.0",
+        "lbuchs/webauthn": "^2.2"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.3",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": { "Rookery\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Rookery\\Tests\\": "tests/" }
+    },
+    "config": {
+        "platform": { "php": "8.4.0" },
+        "sort-packages": true,
+        "allow-plugins": {}
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --memory-limit=512M",
+        "lint": "find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l"
+    }
+}

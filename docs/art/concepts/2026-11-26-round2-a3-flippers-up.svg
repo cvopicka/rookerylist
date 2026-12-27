@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RookeryList: a Macaroni penguin rising, flame crest and flame-tipped flippers">
+  <defs>
+    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d83a1a"/><stop offset=".45" stop-color="#ff7f1e"/><stop offset="1" stop-color="#ffd447"/></linearGradient>
+    <linearGradient id="fl2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#fff1a8"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy="1.02" r=".7"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".5"/><stop offset=".6" stop-color="#ff7a1a" stop-opacity=".12"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="spark"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0e3a5c"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <circle cx="118" cy="420" r="11" fill="url(#spark)"/><circle cx="398" cy="398" r="9" fill="url(#spark)"/><circle cx="424" cy="452" r="6" fill="url(#spark)"/><circle cx="90" cy="366" r="6" fill="url(#spark)"/><circle cx="356" cy="462" r="5" fill="url(#spark)"/>
+  <path d="M140 300 C104 276 82 236 80 190 C100 214 118 224 134 228 C126 210 126 188 134 170 C146 204 162 232 176 250 Z" fill="url(#fl)"/>
+  <path d="M372 300 C408 276 430 236 432 190 C412 214 394 224 378 228 C386 210 386 188 378 170 C366 204 350 232 336 250 Z" fill="url(#fl)"/>
+  <path d="M150 300 C126 280 114 258 112 232 C132 256 152 268 172 276 Z" fill="#11161c"/>
+  <path d="M362 300 C386 280 398 258 400 232 C380 256 360 268 340 276 Z" fill="#11161c"/>
+  <ellipse cx="256" cy="326" rx="140" ry="152" fill="#11161c"/>
+  <ellipse cx="256" cy="352" rx="96" ry="112" fill="#f4f7fa"/>
+  <path d="M256 152 C224 152 198 138 186 114 C176 94 176 74 166 54 C192 68 206 86 214 100 C210 76 218 52 238 34 C240 58 248 74 258 86 C262 62 278 40 302 26 C294 52 296 74 302 94 C312 80 328 70 348 66 C336 88 334 112 322 130 C308 146 284 152 256 152 Z" fill="url(#fl)"/>
+  <path d="M256 150 C236 150 222 140 216 124 C222 128 230 128 234 124 C230 108 236 92 248 82 C250 100 258 110 268 116 C270 102 280 90 292 84 C288 102 292 118 296 128 C288 142 274 150 256 150 Z" fill="url(#fl2)"/>
+  <circle cx="256" cy="216" r="98" fill="#11161c"/>
+  <ellipse cx="256" cy="238" rx="62" ry="54" fill="#f4f7fa"/>
+  <circle cx="228" cy="218" r="12" fill="#1a0b08"/><circle cx="232" cy="214" r="4" fill="#ffffff"/>
+  <circle cx="284" cy="218" r="12" fill="#1a0b08"/><circle cx="288" cy="214" r="4" fill="#ffffff"/>
+  <path d="M230 242 C238 232 274 232 282 242 C282 266 268 284 256 292 C244 284 230 266 230 242 Z" fill="#e8562a"/>
+  <path d="M256 292 C268 284 282 266 282 242 C278 262 268 278 256 284 Z" fill="#c23d1b"/>
+  <path d="M233 243 C244 237 268 237 279 243" fill="none" stroke="#f6a99f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M208 352 l32 32 l68 -76" fill="none" stroke="#1b9a6c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,33 @@
+# Local development stack. NOT for production.
+# Usage:  docker compose up -d   then open http://localhost:8088
+services:
+  app:
+    build: docker/php
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      ROOKERY_CONFIG: /var/www/html/config/config.dev.php
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: rookery
+      MYSQL_USER: rookery
+      MYSQL_PASSWORD: rookery-dev-only
+      MYSQL_ROOT_PASSWORD: rookery-dev-root
+    ports:
+      - "127.0.0.1:33306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-urookery", "-prookery-dev-only"]
+      interval: 3s
+      retries: 30
+
+volumes:
+  dbdata:

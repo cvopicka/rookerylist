@@ -1,0 +1,346 @@
+#!/usr/bin/env php
+<?php
+/**
+ * RookeryList command-line tool.  Run `php bin/rookery help`.
+ */
+declare(strict_types=1);
+
+use Rookery\App;
+use Rookery\Cli\Backup;
+use Rookery\Cli\Setup;
+use Rookery\Cli\WebFolder;
+use Rookery\Config;
+use Rookery\Migrator;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$args = array_slice($argv, 1);
+$cmd = array_shift($args) ?? 'help';
+$opts = [];
+$positional = [];
+foreach ($args as $a) {
+    if (preg_match('/^--([\w-]+)(?:=(.*))?$/', $a, $m)) {
+        $opts[$m[1]] = $m[2] ?? true;
+    } else {
+        $positional[] = $a;
+    }
+}
+
+function out(string $s): void { fwrite(STDOUT, $s . PHP_EOL); }
+function fail(string $s): never { fwrite(STDERR, "Error: $s" . PHP_EOL); exit(1); }
+
+/** Ask a question; $hidden hides the typing (passwords) where the terminal allows it. */
+function ask(string $q, string $default = '', bool $hidden = false): string
+{
+    fwrite(STDOUT, $q . ($default !== '' ? " [$default]" : '') . ': ');
+    $tty = stream_isatty(STDIN) && function_exists('shell_exec') && $hidden;
+    if ($tty) {
+        @shell_exec('stty -echo 2>/dev/null');
+    }
+    $line = fgets(STDIN);
+    if ($tty) {
+        @shell_exec('stty echo 2>/dev/null');
+        fwrite(STDOUT, PHP_EOL);
+    }
+    if ($line === false) {
+        fail('No answer (input ended).');
+    }
+    $line = trim($line);
+    return $line === '' ? $default : $line;
+}
+
+function yes(string $q, bool $default = false): bool
+{
+    $a = strtolower(ask($q . ($default ? ' (Y/n)' : ' (y/N)')));
+    return $a === '' ? $default : str_starts_with($a, 'y');
+}
+
+function version(): string
+{
+    $f = dirname(__DIR__) . '/VERSION';
+    return is_file($f) ? trim((string) file_get_contents($f)) : 'development';
+}
+
+/** Schema changes use the dedicated migrations user when configured (least privilege). */
+function migrate(App $app): void
+{
+    $dbCfg = $app->config->get('db');
+    $mig = $app->config->get('db_migrate');
+    $db = is_array($mig) && isset($mig['user'])
+        ? new Rookery\Db(['dsn' => $dbCfg['dsn'], 'user' => $mig['user'], 'password' => (string) ($mig['password'] ?? '')])
+        : $app->db;
+    $applied = (new Migrator($db, dirname(__DIR__) . '/migrations'))->migrate();
+    out($applied === [] ? 'Database is up to date.' : 'Database updated: ' . implode(', ', $applied));
+}
+
+function backupDir(Config $c): string
+{
+    $d = $c->get('backup_dir');
+    return is_string($d) && $d !== '' ? $d : dirname(__DIR__) . '/storage/backups';
+}
+
+/** The jobs a host should run every night (printed by setup, explained in INSTALL.md). */
+function cronLines(): string
+{
+    $php = PHP_BINARY;
+    $tool = dirname(__DIR__) . '/bin/rookery';
+    return "    15 3 * * *  $php $tool backup\n    45 3 * * *  $php $tool cleanup";
+}
+
+if ($cmd === 'key:generate') {
+    out(base64_encode(random_bytes(32)));
+    exit(0);
+}
+if ($cmd === 'help' || $cmd === '--help') {
+    out(<<<TXT
+    RookeryList CLI
+
+      setup                             First-time setup: asks a few questions, then does the rest (INSTALL.md)
+      upgrade                           After uploading a new version: backup, database changes, refresh files
+      backup [--keep=N]                 Back up the database to storage/backups (keeps 7; for a nightly cron)
+      publish                           Copy the public files into the website folder again (web_folder setting)
+      key:generate                      Print a new random app_key for config.local.php
+      migrate                           Apply pending database migrations
+      invite [--admin] [--can-invite] [--email=ADDRESS] [--note=TEXT] [--days=N]
+                                        Create a sign-up link (use --admin for the first user)
+      recovery-link EMAIL               Create a 24h link that lets EMAIL add a new passkey
+      users                             List accounts
+      cleanup                           Expire sessions/rate limits, auto-clear old completed items, empty 7-day trash (cron)
+    TXT);
+    exit(0);
+}
+
+if ($cmd === 'setup') {
+    $appDir = dirname(__DIR__);
+    if (is_file("$appDir/config/config.local.php")) {
+        fail("RookeryList is already set up ($appDir/config/config.local.php exists). After uploading a new version, run: php bin/rookery upgrade");
+    }
+    out('');
+    out('RookeryList setup (' . version() . ')');
+    out('A few questions, then setup does the rest. Press Enter to accept a suggestion in [brackets].');
+    out('');
+    $problems = Setup::problems($appDir);
+    if ($problems !== []) {
+        out('This server needs a few changes first:');
+        foreach ($problems as $p) {
+            out("  - $p");
+        }
+        exit(1);
+    }
+    out('✓ PHP ' . PHP_VERSION . ' with everything RookeryList needs.');
+    out('');
+
+    out('1. Web address');
+    out('   The address people will open, with https (e.g. https://lists.example.com).');
+    while (true) {
+        $r = Setup::webAddress(ask('   Web address'));
+        if (is_array($r)) {
+            [$url, $host] = $r;
+            break;
+        }
+        out("   $r");
+    }
+    out('');
+
+    out('2. Database');
+    out('   Create an empty MySQL database and a user for it in your hosting control panel first.');
+    while (true) {
+        $server = ask('   Database server', 'localhost');
+        $name = ask('   Database name');
+        $user = ask('   Database user');
+        $pass = ask('   Database password (not shown as you type)', '', true);
+        if (!preg_match('/^[A-Za-z0-9_$-]{1,64}$/', $name)) {
+            out('   That database name has characters a MySQL name can\'t have. Copy it exactly from your control panel.');
+            continue;
+        }
+        $dsn = Setup::dsn($server, $name);
+        $problem = Setup::databaseProblem($dsn, $user, $pass);
+        if ($problem === null) {
+            out('   ✓ Connected.');
+            break;
+        }
+        out("   $problem");
+        if (!yes('   Try again?', true)) {
+            exit(1);
+        }
+    }
+    out('');
+
+    out('3. Website folder');
+    out("   Best: your web address points straight at this folder:\n     $appDir/public");
+    out('   Some hosts give each address its own fixed folder instead. Then setup copies the public files');
+    out('   there and the private files stay here, out of reach.');
+    $webFolder = null;
+    if (!yes('   Does your web address point at the public folder above?', false)) {
+        while (true) {
+            $w = ask('   Full path of the website folder for this address (e.g. /home/you/public_html/lists)');
+            $real = realpath($w);
+            if ($real === false || !is_dir($real)) {
+                out("   Can't find that folder. Create it in your control panel (it is usually made with the subdomain).");
+                continue;
+            }
+            $appReal = (string) realpath($appDir);
+            if (str_starts_with($appReal . '/', $real . '/')) {
+                out('   This RookeryList folder is INSIDE that website folder, so anyone could download its private files.');
+                out('   Move the RookeryList folder outside the website folder (see INSTALL.md), then run setup again.');
+                exit(1);
+            }
+            $webFolder = $real;
+            break;
+        }
+    }
+    out('');
+
+    $config = Setup::configFile(['url' => $url, 'host' => $host, 'dsn' => $dsn, 'user' => $user, 'password' => $pass, 'web_folder' => $webFolder]);
+    $cfgFile = "$appDir/config/config.local.php";
+    $old = umask(0077);
+    $ok = file_put_contents($cfgFile, $config);
+    umask($old);
+    if ($ok === false) {
+        fail("Couldn't write $cfgFile");
+    }
+    @chmod($cfgFile, 0600);
+    out("✓ Settings saved in $cfgFile (private).");
+
+    try {
+        // Exactly the file just written (never an override from the environment).
+        $app = new App(Config::load($cfgFile));
+        migrate($app);
+        if ($webFolder !== null) {
+            $n = WebFolder::publish($appDir, $webFolder, version());
+            out("✓ Copied $n public files into $webFolder.");
+        }
+        $inv = $app->invites->create('signup', null, 'First admin (setup)', true, null, 7 * 86400);
+    } catch (Throwable $e) {
+        out('');
+        out('Setup stopped: ' . $e->getMessage());
+        out("Fix that, then delete $cfgFile and run setup again.");
+        exit(1);
+    }
+    out('');
+    out('All set! 🐧');
+    out('');
+    out('Next:');
+    out('  1. Open this link (on your phone or computer) to create YOUR admin account. It works once, for 7 days:');
+    out('       ' . $inv['link']);
+    out('  2. In your control panel, add these two scheduled jobs ("cron jobs"), once a night:');
+    out(cronLines());
+    out('     The first backs up the database (to ' . $appDir . '/storage/backups), the second tidies up');
+    out('     (old sign-ins, auto-deleted items, the 7-day trash).');
+    out('  3. Invite others from Settings → Admin in the app. They only need the link.');
+    exit(0);
+}
+
+try {
+    $app = new App(Config::load());
+} catch (Throwable $e) {
+    fail($e->getMessage() . ' (Not set up yet? Run: php bin/rookery setup)');
+}
+
+switch ($cmd) {
+    case 'migrate':
+        migrate($app);
+        break;
+
+    case 'upgrade':
+        // After uploading a new version over the old one: back up first, then database changes, then files.
+        out('Upgrading to ' . version() . '…');
+        try {
+            $file = Backup::run($app->config->get('db'), backupDir($app->config), 7, 0);
+            out('✓ Backed up the database first: ' . $file);
+        } catch (Throwable $e) {
+            fail('The backup before upgrading failed, so nothing was changed: ' . $e->getMessage());
+        }
+        migrate($app);
+        $web = $app->config->get('web_folder');
+        if (is_string($web) && $web !== '') {
+            $n = WebFolder::publish(dirname(__DIR__), $web, version());
+            out("✓ Refreshed $n public files in $web.");
+        }
+        out('✓ RookeryList ' . version() . ' is live. (If a phone still shows the old version, close the app fully and reopen it.)');
+        break;
+
+    case 'publish':
+        $web = $app->config->get('web_folder');
+        if (!is_string($web) || $web === '') {
+            fail("No web_folder in the settings: the website folder is RookeryList's own public/ folder, so there is nothing to copy.");
+        }
+        $n = WebFolder::publish(dirname(__DIR__), $web, version());
+        out("Copied $n public files into $web.");
+        break;
+
+    case 'backup':
+        // Cron-friendly like cleanup: logs one line by itself, silent on success unless run in a terminal.
+        $keep = max(1, min(90, (int) ($opts['keep'] ?? 7)));
+        $log = static function (string $msg): void {
+            @file_put_contents(dirname(__DIR__) . '/storage/logs/backup.log', gmdate('Y-m-d\\TH:i:s\\Z') . " $msg" . PHP_EOL, FILE_APPEND | LOCK_EX);
+        };
+        try {
+            $file = Backup::run($app->config->get('db'), backupDir($app->config), $keep, isset($opts['force']) ? 0 : 2);
+        } catch (Throwable $e) {
+            $log('backup FAILED: ' . $e->getMessage());
+            fail('backup failed: ' . $e->getMessage());
+        }
+        $msg = $file === null ? 'backup skipped: one was made less than 2 hours ago (use --force to make another)' : 'backup ok: ' . $file;
+        $log($msg);
+        if (stream_isatty(STDOUT)) {
+            out($msg);
+        }
+        break;
+
+    case 'invite':
+        $days = max(1, min(30, (int) ($opts['days'] ?? 7)));
+        $note = is_string($opts['note'] ?? null) ? $opts['note'] : null;
+        $email = is_string($opts['email'] ?? null) ? Rookery\Auth\Users::normalizeEmail($opts['email']) : null;
+        $inv = $app->invites->create('signup', null, $note, isset($opts['admin']), null, $days * 86400, isset($opts['can-invite']), $email);
+        out("Sign-up link (valid $days days, single use" . (isset($opts['admin']) ? ', ADMIN' : '') . '):');
+        out($inv['link']);
+        break;
+
+    case 'recovery-link':
+        $email = $positional[0] ?? fail('Usage: recovery-link EMAIL');
+        $user = $app->users->findByEmail($email) ?? fail('No such user');
+        $inv = $app->invites->create('recovery', null, 'CLI', false, (int) $user['id'], 86400);
+        $app->audit->log('recovery_link.created', (int) $user['id'], null, ['by' => 'server']);
+        out('Recovery link for ' . $user['display_name'] . ' (valid 24 hours, single use):');
+        out($inv['link']);
+        out('They will see on their own devices that a recovery link was made, and can cancel it.');
+        break;
+
+    case 'users':
+        foreach ($app->db->all('SELECT id, email, display_name, is_admin, disabled_at FROM users ORDER BY id') as $u) {
+            out(sprintf('%4d  %-30s %-25s %s%s', $u['id'], $u['email'], $u['display_name'], $u['is_admin'] ? 'admin ' : '', $u['disabled_at'] ? 'DISABLED' : ''));
+        }
+        break;
+
+    case 'cleanup':
+        // Cron-friendly: appends one line to storage/logs/cleanup.log BY ITSELF (no redirect needed),
+        // prints nothing on success unless run in a terminal, and on failure writes the error to
+        // stderr and exits 1, so a cron set to "email only if there is output" mails just errors.
+        $logLine = static function (string $msg): void {
+            @file_put_contents(dirname(__DIR__) . '/storage/logs/cleanup.log', gmdate('Y-m-d\\TH:i:s\\Z') . " $msg" . PHP_EOL, FILE_APPEND | LOCK_EX);
+        };
+        try {
+            $n = $app->sessions->purgeExpired();
+            $app->limiter->purgeOld();
+            $lists = $app->lists();
+            $cleared = $lists->autoClear();
+            $purged = $lists->purgeExpiredTrash();
+            $app->sharing($lists)->cleanup();
+        } catch (Throwable $e) {
+            $logLine('cleanup FAILED: ' . $e->getMessage());
+            fail('cleanup failed: ' . $e->getMessage());
+        }
+        $msg = "cleanup ok: purged $n expired sessions; moved $cleared old completed item(s) to trash; emptied $purged expired trash entr(ies).";
+        $logLine($msg);
+        if (stream_isatty(STDOUT)) {
+            out($msg);
+        }
+        break;
+
+    default:
+        fail("Unknown command '$cmd'. Try: php bin/rookery help");
+}
