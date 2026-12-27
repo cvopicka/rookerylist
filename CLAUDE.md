@@ -204,9 +204,10 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   v0.5.3: photos come back from the .zip (`POST /api/lists/{id}/items/{item}/import-photo`, owner only, byte-identical
   photo skipped, bucket photo_import 2000/h; import returns `ids` per input). CSV import (ours / Outlook / any Title
   column). **Markdown is deliberately NOT imported** (decided 2026-11-26): too many guesses, risk of wrong data.
-  Separate future project (not now): a simple cross-platform, download-only To Do export app (e.g. .NET) that a
-  non-technical person can be walked through; PHP CLI is not reasonable for normal users. Give it its own neutral
-  name and app registration so the consent shown in someone's Microsoft account never says "RookeryList".
+  Separate project (BUILT, its own repo and neutral name): a simple cross-platform, download-only To Do export app that a
+  non-technical person can be walked through; PHP CLI is not reasonable for normal users. Its own neutral name and app
+  registration, so the consent shown in someone's Microsoft account never says "RookeryList". Tested on Windows and
+  Linux; published WITHOUT a Mac test, Mac reports of success or failure welcome (maintainer, 2026-12-27).
 - **No sounds, no vibration (decided 2026-11-26)**: on Android a web app can't see the ringer switch (media volume),
   so sounds could break someone's quiet. Do not propose them again.
 - Deployment package (decided + BUILT 2026-11-27, v0.6.0): packages start at v0.6.0, older tags are NOT backfilled (source on the Tags page only, decided 2026-11-27); audience = a family tech helper with a control panel + terminal;
