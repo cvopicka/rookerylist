@@ -399,7 +399,7 @@ no shim needed, CI on MySQL 8.4 and MariaDB 11.4, same-title parity tests). The 
 
 ## How this document is used
 
-- It records **what** RookeryList does and **why**. How it is built lives in the code, the README and
+- It records **what** RookeryList does and **why**. How it is built lives in the code, docs/ARCHITECTURE.md and
   CLAUDE.md.
 - New ideas don't need to fit it first. We discuss them, build them, and then update the requirement here
   in the same commit as the code, so this file always matches the running app.

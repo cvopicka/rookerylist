@@ -26,7 +26,7 @@ DEPLOY_PATH="$1"; RELEASE="$2"; PHP="${3:-php}"; WEB_ROOT="${4:-}"
 TARBALL="$DEPLOY_PATH/incoming/rookerylist-$RELEASE.tgz"
 DIR="$DEPLOY_PATH/releases/$RELEASE"
 
-[[ -f "$DEPLOY_PATH/shared/config.local.php" ]] || { echo "Missing $DEPLOY_PATH/shared/config.local.php (see README)"; exit 1; }
+[[ -f "$DEPLOY_PATH/shared/config.local.php" ]] || { echo "Missing $DEPLOY_PATH/shared/config.local.php (see docs/DEVELOPMENT.md)"; exit 1; }
 mkdir -p "$DEPLOY_PATH/releases" "$DEPLOY_PATH/shared/logs" "$DEPLOY_PATH/data/uploads" "$DEPLOY_PATH/data/backups"
 chmod 700 "$DEPLOY_PATH/data" "$DEPLOY_PATH/data/backups"; chmod 750 "$DEPLOY_PATH/data/uploads"
 # One-time move from the old location (photos used to live in shared/uploads).

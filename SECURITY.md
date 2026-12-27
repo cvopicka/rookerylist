@@ -42,11 +42,11 @@ Out of scope:
 
 ## Testing
 
-Please test on **your own installation** (INSTALL.md, or "Local development" in README.md), not on someone
+Please test on **your own installation** (INSTALL.md, or "Local development" in docs/DEVELOPMENT.md), not on someone
 else's server, and don't access other people's data beyond what you need to show the problem.
 
 ## Notes
 
-- The design is documented in the README's *Security model* section.
+- The design is documented in the *Security model* section of docs/ARCHITECTURE.md.
 - `config/config.dev.php`, `docker-compose.yml` and the CI workflows contain deliberately public, throwaway
   development credentials. They are not secrets.

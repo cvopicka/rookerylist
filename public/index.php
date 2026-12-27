@@ -18,7 +18,7 @@ try {
 } catch (Throwable $e) {
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
-    echo "RookeryList is not configured yet. See README.md (Installation).\n";
+    echo "RookeryList is not configured yet. See INSTALL.md.\n";
     exit;
 }
 

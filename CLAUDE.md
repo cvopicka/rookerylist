@@ -1,7 +1,7 @@
 # CLAUDE.md: working notes for AI assistants on RookeryList
 
 Self-hosted, shareable to-do lists (penguin themed 🐧). PHP 8.4 + MySQL 8.4 on shared hosting,
-vanilla-JS PWA front end, passkey-first auth. License BSD-3-Clause. See README.md for architecture.
+vanilla-JS PWA front end, passkey-first auth. License BSD-3-Clause. See docs/ARCHITECTURE.md for architecture.
 
 ## Hard rules
 
@@ -85,7 +85,7 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
 ## Release process
 
 1. All checks green locally (phpunit, phpstan, gitleaks).
-2. Update docs/REQUIREMENTS.md, README roadmap and docs/USER_GUIDE.md if behavior changed (the
+2. Update docs/REQUIREMENTS.md, docs/ROADMAP.md, docs/FEATURES.md and docs/USER_GUIDE.md if behavior changed (the
    requirements doc is living: it follows decisions, it does not block them).
 3. Annotated tag `vX.Y.Z`. The maintainer pushes `main` and the tag BY NAME (never `--tags`) to both remotes:
    `origin` (Gitea: CI, deploy "Verified live", release zip) and `github` (private for now: CI + release zip).
