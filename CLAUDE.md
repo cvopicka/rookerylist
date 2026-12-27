@@ -62,6 +62,12 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   development history before it is kept in a private archive repository (CLAUDE.local.md). Do not try to reconnect it.
 - Commits use the GitHub no-reply email (repo-local `git config user.email`), never a personal address.
 
+## Security reports (SECURITY.md, decided 2026-12-27)
+
+- Reports ONLY via GitHub's private vulnerability reporting ("Report a vulnerability" button, Security tab): no email
+  address anywhere (maintainer). Promise: "as soon as I can", NEVER a fixed number of days (maintainer: people would
+  expect it). Turn the button on in GitHub (Settings → Security → Private vulnerability reporting) when going public.
+
 ## Upkeep (docs/UPKEEP.md, decided 2026-12-27)
 
 - `.gitea/workflows/weekly-check.yml` (Mondays): composer audit, full-history gitleaks, live site (scripts/check-live.sh:
