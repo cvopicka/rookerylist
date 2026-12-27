@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in RookeryList doesn't work the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please leave out passwords, server names and
+        anything else private. Security problems go through the private "Report a vulnerability"
+        button instead (see SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: RookeryList version
+      description: Settings → About RookeryList.
+      placeholder: v1.1.1
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and browser
+      placeholder: Android 15, Chrome (installed app)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Step by step, so someone else can make it happen again.
+      placeholder: |
+        1. Opened the Groceries list
+        2. Tapped Add with the box empty
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Copy any message you saw word for word. A screenshot helps (hide anything private).
+    validations:
+      required: true
