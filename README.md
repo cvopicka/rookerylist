@@ -287,6 +287,10 @@ reminder. Anything found opens an issue (or comments on the open one) and turns 
 if nobody has pushed for months. It uses only the automatic job token (`contents: read`, `issues: write`). The full
 upkeep plan, including an optional Uptime Kuma monitor, is [docs/UPKEEP.md](docs/UPKEEP.md).
 
+**On GitHub** ([.github/workflows/ci.yml](.github/workflows/ci.yml)): the same secret scan and tests run on GitHub's
+machines for every push, and a version tag publishes the download (zip + sha256) as a GitHub release. There is no
+deploy and there are no server secrets on GitHub: deploys run only from the maintainer's Gitea.
+
 **One-time setup:**
 
 1. Enable Actions for the repository and register an `act_runner` **0.6 or newer** (older runners reject
