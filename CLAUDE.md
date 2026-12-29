@@ -230,6 +230,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   no PR template (CONTRIBUTING says talk first). CodeQL off (no PHP support).
 - Website rookerylist.com (2026-12-28): separate repo rookerylist-site, GitHub Pages from main, ONE static page (system fonts,
   no scripts, strict CSP, no cookies). ToDon't Export is deliberately NOT mentioned anywhere (kept isolated, maintainer).
+- Tips (2026-12-28): Ko-fi only (ko-fi.com/cvopicka, matches the GitHub name), via .github/FUNDING.yml + README line + site
+  footer link. GitHub Sponsors rejected as too much paperwork for a hobby. Wording: a thank-you only, buys no support/fixes/features.
 - Roadmap order (agreed 2026-11-26): ~~IMAP~~ share sheet (done v0.5.6) → ~~sounds~~ (dropped) →
   ~~deployment package~~ (done v0.6.0) (release .zip with vendor/ + checksums, INSTALL.md shared hosting + Docker Compose, upgrade
   note, NO web installer). **Go public is ALWAYS LAST (maintainer, 2026-11-27)**: after every other task, including
