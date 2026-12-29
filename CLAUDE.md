@@ -228,6 +228,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   Dependabot ALERTS (no Dependabot PRs: fixes go the usual local way, pushed to both remotes), secret scanning + push
   protection, fork PR workflows need approval, default workflow token read-only, Wiki/Projects/Discussions off,
   no PR template (CONTRIBUTING says talk first). CodeQL off (no PHP support).
+- Website rookerylist.com (2026-12-28): separate repo rookerylist-site, GitHub Pages from main, ONE static page (system fonts,
+  no scripts, strict CSP, no cookies). ToDon't Export is deliberately NOT mentioned anywhere (kept isolated, maintainer).
 - Roadmap order (agreed 2026-11-26): ~~IMAP~~ share sheet (done v0.5.6) → ~~sounds~~ (dropped) →
   ~~deployment package~~ (done v0.6.0) (release .zip with vendor/ + checksums, INSTALL.md shared hosting + Docker Compose, upgrade
   note, NO web installer). **Go public is ALWAYS LAST (maintainer, 2026-11-27)**: after every other task, including
