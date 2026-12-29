@@ -71,6 +71,8 @@ Upgrading: unpack the new zip over the old folder and run `php bin/rookery upgra
 - Want to change something? Read **[CONTRIBUTING.md](CONTRIBUTING.md)** first: talk before code.
 - Found a security problem? **Don't open an issue**; see **[SECURITY.md](SECURITY.md)**.
 - Everyone taking part follows the **[code of conduct](CODE_OF_CONDUCT.md)**.
+- Like it? You can leave a tip on **[Ko-fi](https://ko-fi.com/cvopicka)**. It's a thank-you only: it doesn't buy
+  support, faster fixes or features, and RookeryList stays free either way.
 
 ## License
 
