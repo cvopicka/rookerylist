@@ -68,7 +68,7 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
 
 - Reports ONLY via GitHub's private vulnerability reporting ("Report a vulnerability" button, Security tab): no email
   address anywhere (maintainer). Promise: "as soon as I can", NEVER a fixed number of days (maintainer: people would
-  expect it). Turn the button on in GitHub (Settings → Security → Private vulnerability reporting) when going public.
+  expect it). The button is ON (2026-12-28).
 
 ## Upkeep (docs/UPKEEP.md, decided 2026-12-27)
 
@@ -88,7 +88,7 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
 2. Update docs/REQUIREMENTS.md, docs/ROADMAP.md, docs/FEATURES.md and docs/USER_GUIDE.md if behavior changed (the
    requirements doc is living: it follows decisions, it does not block them).
 3. Annotated tag `vX.Y.Z`. The maintainer pushes `main` and the tag BY NAME (never `--tags`) to both remotes:
-   `origin` (Gitea: CI, deploy "Verified live", release zip) and `github` (private for now: CI + release zip).
+   `origin` (Gitea: CI, deploy "Verified live", release zip) and `github` (PUBLIC since 2026-12-28: CI + release zip).
    Deploys and host secrets exist only on Gitea. Keep action pins in `.gitea/workflows/` and `.github/workflows/` in step.
 
 ## Roadmap / decisions
@@ -214,7 +214,7 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   so sounds could break someone's quiet. Do not propose them again.
 - Deployment package (decided + BUILT 2026-11-27, v0.6.0): packages start at v0.6.0, older tags are NOT backfilled (source on the Tags page only, decided 2026-11-27); audience = a family tech helper with a control panel + terminal;
   hosts without a terminal are NOT supported; no web installer. scripts/build-release.sh (used by deploy AND the new
-  `release` CI job: zip + sha256 attached to a Gitea release; GitHub later if it goes public). bin/rookery setup/upgrade/
+  `release` CI job: zip + sha256 attached to a Gitea release and a GitHub release). bin/rookery setup/upgrade/
   backup/publish (src/Cli/Setup, WebFolder, Backup). Setup loads the config it just wrote explicitly (the dev container sets
   ROOKERY_CONFIG). Backup: pure PHP, text as _utf8mb4 0x.., binary as 0x.., numbers plain (JSON columns refuse raw hex).
   **MariaDB (decided + BUILT 2026-12-27, v1.1.0): MariaDB 11.4.5+ only** (Setup::MARIADB_MIN): it knows utf8mb4_0900_ai_ci
@@ -224,6 +224,10 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 <compos
   every test on MySQL 8.4 + MariaDB 11.4 (images pinned by digest). SQLite/PostgreSQL: REJECTED (maintainer, 2026-12-27):
   second code path through dates, collation-based matching, upserts, migrations and backup; wait until someone asks.
   MariaDB's ONLY_FULL_GROUP_BY lacks primary-key dependency: never SELECT t.* with GROUP BY t.id (group in a subquery).
+- **Public since 2026-12-28** (github.com/cvopicka/rookerylist). GitHub settings: private vulnerability reporting,
+  Dependabot ALERTS (no Dependabot PRs: fixes go the usual local way, pushed to both remotes), secret scanning + push
+  protection, fork PR workflows need approval, default workflow token read-only, Wiki/Projects/Discussions off,
+  no PR template (CONTRIBUTING says talk first). CodeQL off (no PHP support).
 - Roadmap order (agreed 2026-11-26): ~~IMAP~~ share sheet (done v0.5.6) → ~~sounds~~ (dropped) →
   ~~deployment package~~ (done v0.6.0) (release .zip with vendor/ + checksums, INSTALL.md shared hosting + Docker Compose, upgrade
   note, NO web installer). **Go public is ALWAYS LAST (maintainer, 2026-11-27)**: after every other task, including
